@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Producto - Llama las Llamas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i> Editar Producto
+                    </h4>
+                    <span class="badge bg-light text-warning">ID: {{ producto.id }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('editar', id=producto.id) }}" class="needs-validation" novalidate>
+                    <!-- Información del Producto -->
+                    <div class="mb-4">
+                        <h5 class="mb-3 border-bottom pb-2">
+                            <i class="fas fa-info-circle me-2 text-primary"></i>
+                            Información del Producto
+                        </h5>
+                        
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">
+                                <i class="fas fa-tag me-1"></i>
+                                Nombre del Producto *
+                            </label>
+                            <input type="text" class="form-control form-control-lg" 
+                                   id="nombre" name="nombre" 
+                                   value="{{ producto.nombre }}"
+                                   required>
+                            <div class="invalid-feedback">
+                                Por favor ingresa el nombre del producto.
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="tipo" class="form-label">
+                                    <i class="fas fa-microchip me-1"></i>
+                                    Tipo de Memoria *
+                                </label>
+                                <select class="form-select" id="tipo" name="tipo" required>
+                                    <option value="DDR3" {% if producto.tipo == 'DDR3' %}selected{% endif %}>DDR3</option>
+                                    <option value="DDR4" {% if producto.tipo == 'DDR4' %}selected{% endif %}>DDR4</option>
+                                    <option value="DDR5" {% if producto.tipo == 'DDR5' %}selected{% endif %}>DDR5</option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Por favor selecciona el tipo de memoria.
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="capacidad" class="form-label">
+                                    <i class="fas fa-memory me-1"></i>
+                                    Capacidad (GB) *
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" 
+                                           id="capacidad" name="capacidad" 
+                                           min="1" value="{{ producto.capacidad }}" required>
+                                    <span class="input-group-text">GB</span>
+                                </div>
+                                <div class="invalid-feedback">
+                                    Por favor ingresa la capacidad en GB.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="velocidad" class="form-label">
+                                    <i class="fas fa-tachometer-alt me-1"></i>
+                                    Velocidad (MHz)
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" 
+                                           id="velocidad" name="velocidad" 
+                                           min="1" value="{{ producto.velocidad if producto.velocidad else '' }}"
+                                           placeholder="1600, 2400, 3200...">
+                                    <span class="input-group-text">MHz</span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="precio" class="form-label">
+                                    <i class="fas fa-dollar-sign me-1"></i>
+                                    Precio ($) *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" class="form-control" 
+                                           id="precio" name="precio" 
+                                           min="0" value="{{ producto.precio }}" required>
+                                </div>
+                                <div class="invalid-feedback">
+                                    Por favor ingresa el precio del producto.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Información de Inventario -->
+                    <div class="mb-4">
+                        <h5 class="mb-3 border-bottom pb-2">
+                            <i class="fas fa-warehouse me-2 text-warning"></i>
+                            Información de Inventario
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="stock" class="form-label">
+                                        <i class="fas fa-boxes me-1"></i>
+                                        Stock Actual
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" 
+                                               id="stock" name="stock" 
+                                               min="0" value="{{ producto.stock }}">
+                                        <span class="input-group-text">unidades</span>
+                                    </div>
+                                    <div class="form-text">
+                                        Cantidad disponible en inventario
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="mb-2">Valor del Stock</h6>
+                                        <h4 class="text-success" id="valorStock">
+                                            ${{ "%.2f"|format(producto.precio * producto.stock) }}
+                                        </h4>
+                                        <small class="text-muted">Precio × Cantidad</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Información adicional -->
+                    <div class="mb-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="mb-3">
+                                    <i class="fas fa-history me-2 text-info"></i>
+                                    Información del Registro
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-1">
+                                            <strong>ID del Producto:</strong> 
+                                            <span class="badge bg-primary">#{{ producto.id }}</span>
+                                        </p>
+                                        <p class="mb-1">
+                                            <strong>SKU:</strong> 
+                                            <code>LL{{ producto.id|string|rjust(4, '0') }}</code>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1">
+                                            <strong>Fecha de Creación:</strong> 
+                                            {{ producto.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}
+                                        </p>
+                                        <p class="mb-1">
+                                            <strong>Última Modificación:</strong> 
+                                            Hoy
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Botones de acción -->
+                    <div class="d-flex justify-content-between pt-3 border-top">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i> Cancelar
+                        </a>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg px-4">
+                                <i class="fas fa-sync-alt me-2"></i> Actualizar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validación de formulario
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+    
+    // Calcular valor del stock en tiempo real
+    document.getElementById('precio').addEventListener('input', calcularValor);
+    document.getElementById('stock').addEventListener('input', calcularValor);
+    
+    function calcularValor() {
+        const precio = parseFloat(document.getElementById('precio').value) || 0;
+        const stock = parseInt(document.getElementById('stock').value) || 0;
+        const valor = precio * stock;
+        document.getElementById('valorStock').textContent = '$' + valor.toFixed(2);
+    }
+</script>
+{% endblock %}

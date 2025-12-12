@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Acerca de - Llama las Llamas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Encabezado -->
+        <div class="text-center mb-5">
+            <div class="d-inline-block p-4 rounded-circle bg-primary mb-3">
+                <i class="fas fa-memory fa-3x text-white"></i>
+            </div>
+            <h1 class="mb-2">Llama las Llamas</h1>
+            <p class="lead text-muted">Centro de Distribución de Memorias RAM</p>
+        </div>
+        
+        <!-- Tarjeta principal -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="mb-3">
+                            <i class="fas fa-info-circle me-2 text-primary"></i>
+                            Sobre el Sistema
+                        </h3>
+                        <p class="mb-3">
+                            Este sistema de gestión CRUD fue desarrollado para administrar el inventario 
+                            de memorias RAM en el centro de distribución "Llama las Llamas".
+                        </p>
+                        <p class="mb-3">
+                            Permite realizar operaciones básicas de creación, lectura, actualización 
+                            y eliminación de productos, así como llevar un control preciso del stock 
+                            y valor del inventario.
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="p-4 rounded" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-database fa-4x text-white mb-3"></i>
+                            <h4 class="text-white mb-0">Gestión CRUD</h4>
+                            <p class="text-white opacity-75 mb-0">Base de datos en tiempo real</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Funcionalidades -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="d-inline-block p-3 rounded-circle bg-success mb-3">
+                            <i class="fas fa-plus-circle fa-2x text-white"></i>
+                        </div>
+                        <h5>Agregar Productos</h5>
+                        <p class="text-muted">
+                            Añade nuevas memorias RAM al inventario con todos sus detalles
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="d-inline-block p-3 rounded-circle bg-warning mb-3">
+                            <i class="fas fa-edit fa-2x text-white"></i>
+                        </div>
+                        <h5>Editar Registros</h5>
+                        <p class="text-muted">
+                            Actualiza información de productos existentes en cualquier momento
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="d-inline-block p-3 rounded-circle bg-danger mb-3">
+                            <i class="fas fa-trash-alt fa-2x text-white"></i>
+                        </div>
+                        <h5>Gestión de Stock</h5>
+                        <p class="text-muted">
+                            Controla el inventario con eliminaciones seguras y confirmadas
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tecnologías -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-code me-2"></i>
+                    Tecnologías Utilizadas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="text-center">
+                            <div class="d-inline-block p-3 bg-primary bg-opacity-10 rounded-circle mb-2">
+                                <i class="fab fa-python fa-2x text-primary"></i>
+                            </div>
+                            <h6>Python</h6>
+                            <small class="text-muted">Lenguaje backend</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="text-center">
+                            <div class="d-inline-block p-3 bg-success bg-opacity-10 rounded-circle mb-2">
+                                <i class="fas fa-fire fa-2x text-success"></i>
+                            </div>
+                            <h6>Flask</h6>
+                            <small class="text-muted">Framework web</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="text-center">
+                            <div class="d-inline-block p-3 bg-info bg-opacity-10 rounded-circle mb-2">
+                                <i class="fas fa-database fa-2x text-info"></i>
+                            </div>
+                            <h6>SQLAlchemy</h6>
+                            <small class="text-muted">ORM para base de datos</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="text-center">
+                            <div class="d-inline-block p-3 bg-purple bg-opacity-10 rounded-circle mb-2">
+                                <i class="fab fa-bootstrap fa-2x text-purple"></i>
+                            </div>
+                            <h6>Bootstrap 5</h6>
+                            <small class="text-muted">Framework CSS</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Botones de acción -->
+        <div class="text-center">
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-home me-2"></i> Ir al Inventario
+                </a>
+                <a href="{{ url_for('agregar') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus-circle me-2"></i> Agregar Producto
+                </a>
+            </div>
+            <p class="text-muted mt-3">
+                <small>
+                    <i class="fas fa-laptop-code me-1"></i>
+                    Sistema desarrollado para gestión empresarial
+                </small>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

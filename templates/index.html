@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Inventario - Llama las Llamas{% endblock %}
+
+{% block content %}
+<!-- Header con estadísticas -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1"><i class="fas fa-boxes me-2"></i> Inventario</h2>
+                <p class="text-muted mb-0">Gestión de memorias RAM en stock</p>
+            </div>
+            <a href="{{ url_for('agregar') }}" class="btn btn-success">
+                <i class="fas fa-plus-circle me-2"></i> Nuevo Producto
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0">Total Productos</h6>
+                    <h2 class="mb-0 mt-2">{{ productos|length }}</h2>
+                </div>
+                <i class="fas fa-microchip fa-2x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0">En Stock</h6>
+                    <h2 class="mb-0 mt-2">{{ productos|sum(attribute='stock') }}</h2>
+                </div>
+                <i class="fas fa-box fa-2x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0">Valor Total</h6>
+                    <h4 class="mb-0 mt-2">$
+                        {% set total_value = [] %}
+                        {% for p in productos %}
+                            {% set _ = total_value.append(p.stock * p.precio) %}
+                        {% endfor %}
+                        {{ "%.2f"|format(total_value|sum) }}
+                    </h4>
+                </div>
+                <i class="fas fa-dollar-sign fa-2x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0">Última Actualización</h6>
+                    <p class="mb-0 mt-2">Hoy</p>
+                </div>
+                <i class="fas fa-sync-alt fa-2x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barra de búsqueda -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form action="{{ url_for('buscar') }}" method="GET" class="row g-3">
+            <div class="col-md-10">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" class="form-control" name="q" 
+                           placeholder="Buscar por nombre, tipo o capacidad..." 
+                           value="{{ query if query else '' }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search me-1"></i> Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de productos -->
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i> Lista de Productos</h5>
+            <span class="badge bg-primary">{{ productos|length }} registros</span>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if productos %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Producto</th>
+                        <th>Especificaciones</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Fecha</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                    <tr>
+                        <td class="fw-bold">#{{ producto.id }}</td>
+                        <td>
+                            <div class="fw-bold">{{ producto.nombre }}</div>
+                            <small class="text-muted">SKU: LL{{ producto.id|string|rjust(4, '0') }}</small>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="badge-tipo 
+                                    {% if producto.tipo == 'DDR3' %}bg-secondary
+                                    {% elif producto.tipo == 'DDR4' %}bg-info
+                                    {% else %}bg-success{% endif %} mb-1">
+                                    {{ producto.tipo }}
+                                </span>
+                                <span>{{ producto.capacidad }}GB 
+                                    {% if producto.velocidad %}
+                                    @ {{ producto.velocidad }}MHz
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-success">${{ "%.2f"|format(producto.precio) }}</span>
+                            <br>
+                            <small class="text-muted">
+                                Valor: ${{ "%.2f"|format(producto.precio * producto.stock) }}
+                            </small>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if producto.stock > 10 %}
+                                    <span class="badge bg-success me-2">{{ producto.stock }}</span>
+                                    <i class="fas fa-check-circle text-success"></i>
+                                {% elif producto.stock > 0 %}
+                                    <span class="badge bg-warning me-2">{{ producto.stock }}</span>
+                                    <i class="fas fa-exclamation-triangle text-warning"></i>
+                                {% else %}
+                                    <span class="badge bg-danger me-2">{{ producto.stock }}</span>
+                                    <i class="fas fa-times-circle text-danger"></i>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                {{ producto.fecha_creacion.strftime('%d/%m/%Y') }}
+                            </small>
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center">
+                                <a href="{{ url_for('editar', id=producto.id) }}" 
+                                   class="btn btn-warning btn-action me-2"
+                                   data-bs-toggle="tooltip" 
+                                   title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                
+                                <button type="button" 
+                                        class="btn btn-danger btn-action btn-eliminar"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#eliminarModal{{ producto.id }}"
+                                        title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+
+                            <!-- Modal de eliminación -->
+                            <div class="modal fade" id="eliminarModal{{ producto.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                                Confirmar Eliminación
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="text-center mb-3">
+                                                <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                                                <p>¿Estás seguro de eliminar el producto?</p>
+                                                <h5 class="fw-bold text-danger">{{ producto.nombre }}</h5>
+                                                <p class="text-muted">
+                                                    {{ producto.tipo }} {{ producto.capacidad }}GB
+                                                    • Stock: {{ producto.stock }} unidades
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                <i class="fas fa-times me-1"></i> Cancelar
+                                            </button>
+                                            <form action="{{ url_for('eliminar', id=producto.id) }}" method="POST">
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="fas fa-trash me-1"></i> Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted mb-3">No hay productos registrados</h4>
+            <p class="text-muted mb-4">Comienza agregando tu primer producto al inventario</p>
+            <a href="{{ url_for('agregar') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus-circle me-2"></i> Agregar Primer Producto
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
